@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Clean Streets — Night Shift</title>
+<link rel="icon" href="data:,">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--ink:#f7f8e9;--muted:#a8b4ad;--lime:#c8f169;--dark:#101d20;--glass:rgba(13,28,30,.78)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc6bd;color:var(--ink);font-family:Manrope,system-ui,sans-serif}canvas{display:block}#game{position:fixed;inset:0}.vignette{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,20,20,.17),transparent 25%,transparent 68%,rgba(5,16,19,.3));z-index:1}
+.hud{position:fixed;inset:0;z-index:2;pointer-events:none;padding:clamp(16px,3vw,34px);display:flex;flex-direction:column;justify-content:space-between}.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px}.brand-icon{width:42px;height:42px;border-radius:13px;background:var(--lime);display:grid;place-items:center;color:#14251e;box-shadow:0 6px 24px #0e211e30}.brand-icon svg{width:23px}.brand-name{font-size:13px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.brand-sub{font:10px 'DM Mono',monospace;color:#d4dfd6;letter-spacing:.13em;margin-top:3px}.top-right{display:flex;gap:10px}.pill{padding:10px 14px;border:1px solid #ffffff36;border-radius:12px;background:#102426ad;backdrop-filter:blur(10px);font:11px 'DM Mono',monospace;letter-spacing:.05em;color:#dce7dc}.pill strong{color:var(--lime);font-weight:500}.objective{position:absolute;top:clamp(88px,13vh,122px);left:50%;transform:translateX(-50%);width:min(390px,calc(100vw - 32px));text-align:center;transition:opacity .25s}.obj-label{font:10px 'DM Mono',monospace;letter-spacing:.2em;color:#e5efdd;text-shadow:0 1px 5px #152826}.obj-title{font-size:clamp(17px,2.1vw,22px);font-weight:800;text-shadow:0 2px 9px #162b28;margin:5px 0 11px}.progress{height:5px;background:#eaf1de7a;border-radius:9px;overflow:hidden}.progress>i{display:block;width:0;height:100%;background:var(--lime);border-radius:9px;box-shadow:0 0 12px #c8f169}.progress-label{display:flex;justify-content:space-between;font:10px 'DM Mono',monospace;margin-top:7px;color:#eff4e9;text-shadow:0 1px 4px #0b1c1c}
+.bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}.controls{display:flex;gap:7px;align-items:center}.key{min-width:36px;height:34px;padding:0 10px;border:1px solid #ffffff55;background:#0d2222aa;border-radius:9px;display:grid;place-items:center;font:11px 'DM Mono',monospace;color:#f7f8e9;box-shadow:0 3px 0 #0714158c}.control-note{font-size:10px;line-height:1.55;color:#f1f3e7;margin-left:6px;text-shadow:0 1px 4px #0c2020}.speedbox{text-align:right;background:#102426ad;border:1px solid #ffffff36;padding:10px 15px;border-radius:13px;backdrop-filter:blur(10px);min-width:102px}.speednum{font:28px 'DM Mono',monospace;color:var(--lime);line-height:1}.speedunit{font:9px 'DM Mono',monospace;color:#b8c5bb;letter-spacing:.14em;margin-top:4px}
+.prompt{position:absolute;bottom:clamp(82px,13vh,112px);left:50%;transform:translate(-50%,10px);background:#102426ed;border:1px solid #c8f16980;border-radius:12px;padding:11px 16px;font-size:12px;font-weight:700;opacity:0;transition:.18s;white-space:nowrap;box-shadow:0 8px 30px #10231e55}.prompt.show{opacity:1;transform:translate(-50%,0)}.prompt kbd{font:10px 'DM Mono',monospace;color:#c8f169;border:1px solid #c8f16966;border-radius:5px;padding:3px 6px;margin-right:8px}
+.overlay{position:fixed;z-index:5;inset:0;background:linear-gradient(120deg,rgba(11,26,27,.88),rgba(17,39,39,.63));display:grid;place-items:center;padding:22px;backdrop-filter:blur(7px);transition:opacity .4s,visibility .4s}.overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}.card{width:min(510px,100%);padding:clamp(25px,5vw,44px);border:1px solid #e8f4dc28;border-radius:24px;background:linear-gradient(145deg,#193436ed,#13292beb);box-shadow:0 24px 80px #06141488;position:relative;overflow:hidden}.card:after{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:#c8f16913;right:-110px;top:-120px;pointer-events:none}.eyebrow{font:10px 'DM Mono',monospace;color:var(--lime);letter-spacing:.2em;text-transform:uppercase}.card h1{font-size:clamp(36px,8vw,57px);letter-spacing:-.06em;line-height:.98;margin:14px 0 12px}.card h1 span{color:var(--lime)}.card p{color:#c1ceca;line-height:1.7;font-size:14px;max-width:390px;margin:0 0 22px}.mission{border-top:1px solid #ffffff1b;border-bottom:1px solid #ffffff1b;padding:15px 0;margin:20px 0;display:flex;justify-content:space-between;gap:14px}.mission b{font-size:12px}.mission small{font:10px 'DM Mono',monospace;color:#a8b7b0}.startbtn{border:0;border-radius:11px;background:var(--lime);color:#18251d;padding:15px 20px;font:800 12px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 24px #c8f16935;transition:transform .15s,filter .15s;width:100%}.startbtn:hover{transform:translateY(-2px);filter:brightness(1.05)}.footnote{font:10px 'DM Mono',monospace;color:#849792;margin-top:14px;text-align:center}.endstats{display:flex;justify-content:center;gap:26px;margin:14px 0 23px}.endstats b{display:block;font:25px 'DM Mono',monospace;color:var(--lime);text-align:center}.endstats small{font:9px 'DM Mono',monospace;letter-spacing:.12em;color:#a8b7b0}
+.touch{display:none;pointer-events:auto;position:fixed;z-index:3;inset:auto 16px 68px;justify-content:space-between;align-items:flex-end}.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,42px);gap:5px}.touch button{border:1px solid #ffffff4c;background:#102426b8;color:#fff;border-radius:11px;font-size:18px;backdrop-filter:blur(8px);touch-action:none}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}.action{width:66px;height:54px!important;color:var(--lime)!important;font:700 10px 'DM Mono',monospace!important}.toast{position:fixed;z-index:4;left:50%;top:42%;transform:translate(-50%,-50%) scale(.94);opacity:0;transition:.25s;background:#c8f169;color:#14231d;border-radius:13px;padding:13px 20px;font-size:13px;font-weight:800;box-shadow:0 10px 40px #091c1c55;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media(max-width:650px){.topbar{align-items:flex-start}.top-right .pill:first-child{display:none}.brand-icon{width:36px;height:36px}.brand-name{font-size:11px}.brand-sub{font-size:9px}.objective{top:90px}.controls{display:none}.touch{display:flex}.bottom{align-items:flex-end}.speedbox{padding:8px 12px;min-width:86px}.speednum{font-size:24px}.prompt{bottom:134px}.hud{padding:16px}.pill{font-size:10px;padding:8px 10px}}
+@media(hover:none){.touch{display:flex}.controls{display:none}}
+</style>
+</head>
+<body>
+<div id="game"></div><div class="vignette"></div>
+<div class="hud">
+ <div class="topbar"><div class="brand"><div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/><path d="M3 3l18 18" opacity="0"/></svg></div><div><div class="brand-name">Clean Streets</div><div class="brand-sub">CITY SERVICES · NIGHT SHIFT</div></div></div><div class="top-right"><div class="pill">SHIFT <strong>01</strong> &nbsp;·&nbsp; ROUTE <strong>04</strong></div><div class="pill" id="clock">05:30 AM</div></div></div>
+ <div class="objective" id="objective"><div class="obj-label">TONIGHT'S ROUTE</div><div class="obj-title" id="objTitle">Collect the curbside waste</div><div class="progress"><i id="progress"></i></div><div class="progress-label"><span id="progressText">0 / 6 BAGS</span><span id="routeDistance">ROUTE 04</span></div></div>
+ <div class="prompt" id="prompt"><kbd>SPACE</kbd> Stop to collect waste</div>
+ <div class="bottom"><div class="controls"><div class="key">W</div><div class="key">A</div><div class="key">S</div><div class="key">D</div><span class="control-note">DRIVE &nbsp;·&nbsp; <span class="key" style="display:inline-grid;min-width:31px;height:25px;padding:0 6px">SPACE</span> COLLECT</span></div><div class="speedbox"><div class="speednum"><span id="speed">00</span></div><div class="speedunit">KM / H</div></div></div>
+</div>
+<div class="touch" id="touch"><div class="pad"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button class="action" data-key="space">LIFT<br>WASTE</button></div>
+<div class="toast" id="toast">Waste collected +$25</div>
+<div class="overlay" id="overlay"><div class="card"><div class="eyebrow" id="eyebrow">A LITTLE GOOD GOES A LONG WAY</div><h1 id="headline">The city<br>is <span>counting</span><br>on you.</h1><p id="description">The streets are quiet, the truck is ready. Make your rounds, collect the curbside waste, and bring it back to the depot before sunrise.</p><div class="mission"><div><b id="missionTitle">Route 04 · Old Quarter</b><br><small id="missionSub">6 pickups · Depot return</small></div><div style="text-align:right"><b>05:30 AM</b><br><small>DAWN IN 6 MIN</small></div></div><button class="startbtn" id="start">Start your shift &nbsp; →</button><div class="footnote" id="footnote">WASD / ARROWS TO DRIVE &nbsp; · &nbsp; SPACE TO LIFT</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const container=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc6bd);scene.fog=new THREE.Fog(0x9fc6bd,38,145);
+const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,220);camera.position.set(0,7,13);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;container.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdff3e7,0x59645b,2.2));const sun=new THREE.DirectionalLight(0xffe6be,3.2);sun.position.set(-18,32,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-70;scene.add(sun);
+const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const groundMat=mat(0x789b84),roadMat=mat(0x39464a),sideMat=mat(0xc9c5ad),lineMat=mat(0xe4ddbb),darkMat=mat(0x29383a),glassMat=new THREE.MeshStandardMaterial({color:0x9dc5c0,roughness:.3,metalness:.1}),yellow=mat(0xd3a844),white=mat(0xe4dfca),green=mat(0x72885c),bagMat=mat(0x37423e),blueBag=mat(0x566d79),orange=mat(0xe18446);
+function box(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+// broad green neighborhood and straight asphalt road
+box(scene,0,-.34,-52,200,.5,240,groundMat);box(scene,0,-.12,-52,14,.18,240,roadMat);box(scene,-7.55,.02,-52,1.1,.24,240,sideMat);box(scene,7.55,.02,-52,1.1,.24,240,sideMat);
+for(let z=8;z>-125;z-=8){box(scene,0,.005,z, .13,.025,3.1,lineMat)}
+// blocks of homes, gardens, fences and neighborhood details
+function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*scale,.19*scale,1.45*scale,7),mat(0x775b45));trunk.position.y=.72*scale;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){let c=new THREE.Mesh(new THREE.IcosahedronGeometry((.62-i*.07)*scale,1),mat([0x557c5c,0x688960,0x789269][i]));c.position.set((i%2-.5)*.24*scale,(1.55+i*.35)*scale,((i%3)-1)*.15*scale);c.castShadow=true;g.add(c)}}
+const houseColors=[0xd5b996,0xd4d0b8,0xb7c7b7,0xc49b7c,0xe1ceb0,0x9fb8ae];
+for(let side of [-1,1])for(let i=0;i<9;i++){
+ let z=-7-i*14.5, x=side*(11.2+(i%2)*2), w=6.2+(i%3)*.65, h=4.2+(i%3)*.65;
+ const hm=mat(houseColors[(i+(side>0?2:0))%houseColors.length]);box(scene,x,h/2,z,w,h,7.8,hm);
+ // roof cap, door, windows, fascia
+ let roof=box(scene,x,h+.18,z,w+.45,.35,8.2,mat(0x5b6258));
+ box(scene,x-side*1.1,1.08,z+4.01,.95,2.05,.11,mat(0x665442));
+ for(let wx of [-1.9,1.65]){box(scene,x+wx,2.65,z+4.03,1.25,1.12,.12,glassMat);box(scene,x+wx,2.65,z+4.1,.08,1.16,.06,white);box(scene,x+wx,2.65,z+4.1,1.28,.07,.06,white)}
+ box(scene,x,h+.45,z+3.98,1.7,.32,.13,mat(0xeee3cc));
+ // front garden patch and low picket fencing
+ box(scene,side*10.4,.15,z,2.1,.25,9,mat(i%2?0x8caa75:0x93aa7b));
+ for(let f=-1;f<=1;f+=.33){box(scene,side*9.15,.42,z+f*4,.09,.75,.12,white)}
+ tree(side*(8.4+(i%2)*.4),z+(i%2?2:-2),.9+(i%3)*.09);
+ if(i%2===0){box(scene,side*8.15,.16,z-5.8,1.4,.28,.7,mat(0x958c70));box(scene,side*8.15,.38,z-5.8,.12,.22,.12,yellow)}
+}
+// streetlamps on alternating curb sides
+for(let i=0;i<11;i++){let x=i%2?7.3:-7.3,z=2-i*11;box(scene,x,2.4,z,.12,4.7,.12,darkMat);box(scene,x,4.8,z-.38,.95,.1,.18,darkMat);let bulb=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshBasicMaterial({color:0xffe5a0}));bulb.position.set(x+.36,4.72,z-.38);scene.add(bulb)}
+// depot sits beside the road so the return bay stays clear
+box(scene,12.4,.06,20,9,.15,9,mat(0x6a8b74));box(scene,12.4,2.2,15.6,7.5,4.4,1.1,mat(0x536d61));box(scene,12.4,2.1,14.98,5.3,3.3,.12,darkMat);box(scene,12.4,4.6,14.96,2.8,.48,.15,yellow);box(scene,12.4,.35,14.7,4.7,.55,.3,mat(0x809589));
+// clearly marked return bay at the curbside end of the run
+box(scene,0,-.012,4,5.2,.035,3.8,mat(0x53635a));for(let x of [-2.55,2.55])box(scene,x,.012,4,.1,.025,3.8,lineMat);
+// bins
+for(let z of [-19,-43,-66,-90,-114,-132]){let side=z%2?1:-1;let x=side*5.2;box(scene,x,.55,z,1.1,1.1,.85,mat(0x556b61));box(scene,x,.94,z,.08,.08,.9,darkMat)}
+// player truck model
+const truck=new THREE.Group();scene.add(truck);truck.position.set(0,0,5.2);truck.rotation.y=Math.PI;
+const chassis=box(truck,0,.73,0,2.25,.78,4.15,mat(0x273c3b));
+box(truck,0,1.75,-.82,2.18,1.55,2.4,mat(0xc8d959)); // compactor body
+box(truck,0,2.57,-.82,1.9,.13,2.18,mat(0xacc044));
+box(truck,0,1.75,1.28,1.95,1.48,1.45,mat(0xd8e56a)); // cab
+box(truck,0,2.04,.53,1.66,.82,.08,glassMat);
+box(truck,0,1.7,2.02,1.75,.22,.15,mat(0x3c504b));box(truck,0,.77,2.04,2.3,.25,.24,darkMat);
+box(truck,-1.13,1.18,.98,.14,.56,.14,white);box(truck,1.13,1.18,.98,.14,.56,.14,white);
+// rear hopper opening, compacting ribs and reflective safety markings
+box(truck,0,1.03,-2.91,1.72,.1,.1,yellow);box(truck,-.82,1.3,-2.84,.12,.65,.1,darkMat);box(truck,.82,1.3,-2.84,.12,.65,.1,darkMat);
+for(let y of [1.12,1.52,1.92,2.31])box(truck,0,y,-2.045,1.78,.075,.09,darkMat);
+for(let x of [-.88,.88])box(truck,x,1.76,-2.05,.11,1.28,.1,yellow);
+for(let x of [-.78,-.5,.5,.78])box(truck,x,.95,-2.055,.15,.13,.1,orange);
+box(truck,0,2.45,-2.05,.52,.11,.08,white);
+for(let x of [-1.17,1.17])for(let z of [-1.35,1.45]){let wh=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.25,16),darkMat);wh.rotation.z=Math.PI/2;wh.position.set(x,.48,z);wh.castShadow=true;truck.add(wh);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.27,12),yellow);hub.rotation.z=Math.PI/2;hub.position.set(x*1.01,.48,z);truck.add(hub)}
+// warning lamps
+for(let x of [-.77,.77]){let l=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:0xffd05c}));l.position.set(x,1.94,2.12);truck.add(l)}
+// waste pickup targets: alternating curbside
+const targets=[];const targetData=[[-4.7,-13],[4.7,-30],[-4.7,-49],[4.7,-69],[-4.7,-88],[4.7,-108]];
+for(let i=0;i<targetData.length;i++){
+ const [x,z]=targetData[i],g=new THREE.Group();g.position.set(x,.06,z);scene.add(g);
+ let sack=new THREE.Mesh(new THREE.SphereGeometry(.53,12,10),i%2?blueBag:bagMat);sack.scale.set(.85,1.08,.75);sack.position.y=.5;sack.castShadow=true;g.add(sack);
+ let knot=new THREE.Mesh(new THREE.ConeGeometry(.15,.26,6),i%2?blueBag:bagMat);knot.position.set(.03,1.02,0);knot.rotation.z=.2;knot.castShadow=true;g.add(knot);
+ let sparkle=new THREE.Mesh(new THREE.RingGeometry(.72,.79,24),new THREE.MeshBasicMaterial({color:0xc8f169,transparent:true,opacity:.8,side:THREE.DoubleSide}));sparkle.rotation.x=-Math.PI/2;sparkle.position.y=.05;g.add(sparkle);
+ targets.push({group:g,x,z,collected:false,sparkle});
+}
+// scattered scenery along the edges: mailbox and fire hydrants
+for(let i=0;i<9;i++){let side=i%2?1:-1,z=-10-i*14.2;box(scene,side*6.55,.65,z,.28,1.2,.25,mat(0x9b775d));box(scene,side*6.55,1.27,z,.48,.14,.32,mat(0x9b775d));if(i%3===0){let hydrant=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,.7,8),orange);hydrant.position.set(-side*6.2,.42,z-2);hydrant.castShadow=true;scene.add(hydrant)}}
+let running=false,finished=false,held={},velocity=0,steer=0,bagCount=0,cash=0,elapsed=0,toastTimer=0;
+const speedEl=document.getElementById('speed'),progress=document.getElementById('progress'),progressText=document.getElementById('progressText'),prompt=document.getElementById('prompt'),toast=document.getElementById('toast'),overlay=document.getElementById('overlay');
+function showToast(t){toast.textContent=t;toast.classList.add('show');toastTimer=1.65}
+function startGame(){if(finished){bagCount=0;cash=0;elapsed=0;velocity=0;truck.position.set(0,0,5.2);truck.rotation.y=Math.PI;for(const t of targets){t.collected=false;t.group.visible=true}progress.style.width='0%';progressText.textContent='0 / 6 BAGS';document.getElementById('objTitle').textContent='Collect the curbside waste'}running=true;finished=false;overlay.classList.add('hidden');document.getElementById('objective').style.opacity=1;}
+document.getElementById('start').addEventListener('click',startGame);
+function endGame(win){running=false;finished=true;document.getElementById('eyebrow').textContent=win?'SHIFT COMPLETE':'SHIFT REPORT';document.getElementById('headline').innerHTML=win?'A cleaner city.<br><span>One good</span><br>night.':'The route<br>is <span>waiting</span>.';document.getElementById('description').textContent=win?'Every bag collected, every block a little brighter. The Old Quarter is ready for sunrise. Nice work, driver.':'The city is still counting on you. Take another run through the Old Quarter and finish the route.';document.getElementById('missionTitle').textContent=win?'Old Quarter · Complete':'Old Quarter · In Progress';document.getElementById('missionSub').textContent=win?'All pickups delivered to depot':'You collected '+bagCount+' of 6 bags';document.getElementById('start').textContent=win?'Drive another shift  →':'Resume your shift  →';document.getElementById('footnote').textContent='WASD / ARROWS TO DRIVE  ·  SPACE TO LIFT';overlay.classList.remove('hidden')}
+const keys={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d',' ':'space',e:'space',E:'space'};
+addEventListener('keydown',e=>{let k=keys[e.key]||e.key.toLowerCase();if(['w','a','s','d','space'].includes(k)){held[k]=true;e.preventDefault()}if(e.key==='Escape'&&running){running=false;document.getElementById('eyebrow').textContent='SHIFT PAUSED';document.getElementById('headline').innerHTML='Take a <span>breather.</span>';document.getElementById('description').textContent='Your route is right where you left it. Ready to get back out there?';document.getElementById('start').textContent='Resume shift  →';overlay.classList.remove('hidden')}});
+addEventListener('keyup',e=>{let k=keys[e.key]||e.key.toLowerCase();held[k]=false});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;b.setPointerCapture(e.pointerId)});for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held[k]=false)});
+let last=performance.now();
+function tick(now){requestAnimationFrame(tick);let dt=Math.min(.04,(now-last)/1000);last=now;if(running){elapsed+=dt;
+ let throttle=(held.w?1:0)-(held.s?1:0),steerInput=(held.d?1:0)-(held.a?1:0);
+ velocity+=throttle*dt*7.2;velocity*=Math.pow(.985,dt*60);velocity=THREE.MathUtils.clamp(velocity,-3.3,12.5);
+ if(Math.abs(throttle)<.1)velocity*=Math.pow(.972,dt*60);
+ steer=THREE.MathUtils.damp(steer,steerInput,4,dt);truck.position.x+=steer*velocity*.28*dt;truck.position.x=THREE.MathUtils.clamp(truck.position.x,-5.7,5.7);
+ truck.position.z-=velocity*dt;truck.rotation.y=THREE.MathUtils.damp(truck.rotation.y,Math.PI-steer*velocity*.018,4,dt);
+ let kph=Math.round(Math.abs(velocity)*5.5);speedEl.textContent=String(kph).padStart(2,'0');
+ // collection is deliberately a stop-and-lift interaction
+ let nearby=targets.find(t=>!t.collected&&Math.hypot(truck.position.x-t.x,truck.position.z-t.z)<3.15);
+ prompt.classList.toggle('show',!!nearby&&Math.abs(velocity)<1.2);
+ if(nearby&&held.space&&Math.abs(velocity)<1.2){nearby.collected=true;nearby.group.visible=false;bagCount++;cash+=25;progress.style.width=(bagCount/6*100)+'%';progressText.textContent=bagCount+' / 6 BAGS';held.space=false;showToast('Waste collected  +$25');if(bagCount===6){document.getElementById('objTitle').textContent='Return to the depot';showToast('Route complete — head back!')}}
+ if(bagCount===6&&Math.hypot(truck.position.x,truck.position.z-4)<5&&Math.abs(velocity)<1.3){endGame(true)}
+ // gently animated load and breathing pickup rings
+ truck.position.y=Math.sin(now*.006)*.025;
+ for(const t of targets)if(!t.collected){t.group.position.y=.06+Math.sin(now*.002+t.z)*.035;t.sparkle.material.opacity=.56+.25*Math.sin(now*.004+t.z)}
+ }else{speedEl.textContent='00';prompt.classList.remove('show')}
+ if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toast.classList.remove('show')}
+ // camera chase with a lookahead so the road ahead stays readable
+ const desired=new THREE.Vector3(truck.position.x*.67,7.4,truck.position.z+13.8);camera.position.lerp(desired,1-Math.exp(-3.3*dt));camera.lookAt(truck.position.x*.5,1.15,truck.position.z-7.5);
+ document.getElementById('clock').textContent='05:'+String(30+Math.floor(elapsed/12)).padStart(2,'0')+' AM';
+ renderer.render(scene,camera)}
+requestAnimationFrame(tick);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+</script>
+</body>
+</html>
